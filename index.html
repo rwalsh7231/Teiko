@@ -3,10 +3,45 @@
     <head>
         <title>Teiko Technical Test</title>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="Dashboard.css">
         <script src="Dashboard.js" defer></script>
     </head>
     <body>
-        <header>Teiko Technical Assesment by Robert Walsh</header>
+        <main class="dashboard">
+            <header class="dashboard-header">
+                <h1>Cell Count Dashboard</h1>
+                <p class="subtitle">Cell population counts and frequencies per sample</p>
+            </header>
+
+            <section class="controls">
+                <input type="search" id="search" placeholder="Search sample ID&hellip;">
+                <select id="population-filter" aria-label="Filter by cell population">
+                    <option value="">All populations</option>
+                </select>
+                <span id="row-count" class="row-count"></span>
+            </section>
+
+            <div class="table-wrap">
+                <table id="data-table">
+                    <thead>
+                        <tr>
+                            <th>Sample ID</th>
+                            <th class="num">Total Cells</th>
+                            <th>Cell Population</th>
+                            <th class="num">Population Count</th>
+                            <th class="num">Frequency (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+
+            <footer class="pagination">
+                <button id="prev-page" disabled>&lsaquo; Prev</button>
+                <span id="page-info">Page 1 of 1</span>
+                <button id="next-page" disabled>Next &rsaquo;</button>
+            </footer>
+        </main>
     </body>
 </html>

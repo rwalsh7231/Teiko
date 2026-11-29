@@ -1,0 +1,61 @@
+WITH cell_totals AS (
+    SELECT
+        sample,
+        b_cell + cd8_t_cell + cd4_t_cell + nk_cell + monocyte AS total_cells,
+        b_cell,
+        cd8_t_cell,
+        cd4_t_cell,
+        nk_cell,
+        monocyte
+    FROM cellCounts
+)
+
+SELECT
+    sample AS sample_id,
+    total_cells,
+    'B cell' AS cell_population,
+    b_cell AS population_count,
+    ROUND(100.0 * b_cell / NULLIF(total_cells, 0), 2) AS frequency_percentage
+FROM cell_totals
+
+UNION ALL
+
+SELECT
+    sample,
+    total_cells,
+    'CD8 T cell',
+    cd8_t_cell,
+    ROUND(100.0 * cd8_t_cell / NULLIF(total_cells, 0), 2)
+FROM cell_totals
+
+UNION ALL
+
+SELECT
+    sample,
+    total_cells,
+    'CD4 T cell',
+    cd4_t_cell,
+    ROUND(100.0 * cd4_t_cell / NULLIF(total_cells, 0), 2)
+FROM cell_totals
+
+UNION ALL
+
+SELECT
+    sample,
+    total_cells,
+    'NK cell',
+    nk_cell,
+    ROUND(100.0 * nk_cell / NULLIF(total_cells, 0), 2)
+FROM cell_totals
+
+UNION ALL
+
+SELECT
+    sample,
+    total_cells,
+    'Monocyte',
+    monocyte,
+    ROUND(100.0 * monocyte / NULLIF(total_cells, 0), 2)
+FROM cell_totals
+
+ORDER BY sample_id, cell_population;
