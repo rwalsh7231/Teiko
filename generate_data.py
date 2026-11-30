@@ -2,22 +2,34 @@
 Part 2: Data Display
 Run the query in QUERY.txt against cell-count.db and write the results
 to cell-data.json, which the dashboard (Dashboard.js) fetches and renders.
+
+Also run COMPARISON_QUERY.txt and write the results to
+cell-comparison.json, which the dashboard uses for the melanoma
+miraclib responder vs. non-responder PBMC boxplot comparison.
 """
 
 import json
 import sqlite3
 
-with open("QUERY.txt") as f:
-    query = f.read()
 
-db = sqlite3.connect("cell-count.db")
-cursor = db.cursor()
-cursor.execute(query)
-columns = [description[0] for description in cursor.description]
-rows = cursor.fetchall()
-db.close()
+def run_query(db_path, query_path, json_path):
+    with open(query_path) as f:
+        query = f.read()
 
-with open("cell-data.json", "w") as f:
-    json.dump({"columns": columns, "rows": rows}, f, separators=(",", ":"))
+    db = sqlite3.connect(db_path)
+    cursor = db.cursor()
+    cursor.execute(query)
+    columns = [description[0] for description in cursor.description]
+    rows = cursor.fetchall()
+    db.close()
 
-print(f"Wrote {len(rows)} rows to cell-data.json")
+    with open(json_path, "w") as f:
+        json.dump({"columns": columns, "rows": rows}, f, separators=(",", ":"))
+
+    print(f"Wrote {len(rows)} rows to {json_path}")
+
+
+db_path = "cell-count.db"
+
+run_query(db_path, "QUERY.txt", "cell-data.json")
+run_query(db_path, "COMPARISON_QUERY.txt", "cell-comparison.json")

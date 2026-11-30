@@ -1,0 +1,52 @@
+WITH miraclib_pbmc AS (
+    SELECT
+        response,
+        b_cell + cd8_t_cell + cd4_t_cell + nk_cell + monocyte AS total_cells,
+        b_cell,
+        cd8_t_cell,
+        cd4_t_cell,
+        nk_cell,
+        monocyte
+    FROM cellCounts
+    WHERE condition = 'melanoma'
+      AND treatment = 'miraclib'
+      AND sample_type = 'PBMC'
+)
+
+SELECT
+    response AS response_group,
+    'B cell' AS cell_population,
+    ROUND(100.0 * b_cell / NULLIF(total_cells, 0), 2) AS frequency_percentage
+FROM miraclib_pbmc
+
+UNION ALL
+
+SELECT
+    response,
+    'CD8 T cell',
+    ROUND(100.0 * cd8_t_cell / NULLIF(total_cells, 0), 2)
+FROM miraclib_pbmc
+
+UNION ALL
+
+SELECT
+    response,
+    'CD4 T cell',
+    ROUND(100.0 * cd4_t_cell / NULLIF(total_cells, 0), 2)
+FROM miraclib_pbmc
+
+UNION ALL
+
+SELECT
+    response,
+    'NK cell',
+    ROUND(100.0 * nk_cell / NULLIF(total_cells, 0), 2)
+FROM miraclib_pbmc
+
+UNION ALL
+
+SELECT
+    response,
+    'Monocyte',
+    ROUND(100.0 * monocyte / NULLIF(total_cells, 0), 2)
+FROM miraclib_pbmc;
