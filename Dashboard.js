@@ -252,4 +252,145 @@ function renderComparison() {
         });
 }
 
+// --- Early treatment analysis (melanoma miraclib PBMC at time 0) ---
+
+const EARLY_PAGE_SIZE = 20;
+const earlyData = { rows: [] };
+const earlyFilters = { project: new Set(), response: new Set(), sex: new Set() };
+let earlyCurrentPage = 1;
+let earlyFiltered = [];
+
+const earlyProjectEl = document.getElementById("early-project");
+const earlyResponseEl = document.getElementById("early-response");
+const earlySexEl = document.getElementById("early-sex");
+const earlyCountsEl = document.getElementById("early-counts");
+const earlyTbody = document.getElementById("early-table-body");
+const earlyPrevBtn = document.getElementById("early-prev");
+const earlyNextBtn = document.getElementById("early-next");
+const earlyPageInfoEl = document.getElementById("early-page-info");
+
+const RESPONSE_LABELS = { yes: "Responder", no: "Non-responder" };
+const SEX_LABELS = { M: "Male", F: "Female" };
+
+function buildToggleButtons(container, values, labels, filterSet, dimension) {
+    for (const value of values) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "early-toggle active";
+        btn.textContent = labels?.[value] ?? value;
+        btn.setAttribute("aria-pressed", "true");
+        btn.addEventListener("click", () => {
+            if (filterSet.has(value)) {
+                filterSet.delete(value);
+                btn.classList.remove("active");
+                btn.setAttribute("aria-pressed", "false");
+            } else {
+                filterSet.add(value);
+                btn.classList.add("active");
+                btn.setAttribute("aria-pressed", "true");
+            }
+            applyEarlyFilters();
+        });
+        container.appendChild(btn);
+    }
+}
+
+function applyEarlyFilters() {
+    earlyFiltered = earlyData.rows.filter(([project, response, sex]) => {
+        return (
+            (earlyFilters.project.size === 0 || earlyFilters.project.has(project)) &&
+            (earlyFilters.response.size === 0 || earlyFilters.response.has(response)) &&
+            (earlyFilters.sex.size === 0 || earlyFilters.sex.has(sex))
+        );
+    });
+    earlyCurrentPage = 1;
+    renderEarly();
+}
+
+function renderEarly() {
+    const total = earlyFiltered.length;
+    const totalPages = Math.max(1, Math.ceil(total / EARLY_PAGE_SIZE));
+    if (earlyCurrentPage > totalPages) earlyCurrentPage = totalPages;
+
+    const start = (earlyCurrentPage - 1) * EARLY_PAGE_SIZE;
+    const pageRows = earlyFiltered.slice(start, start + EARLY_PAGE_SIZE);
+
+    earlyTbody.innerHTML = pageRows
+        .map(([project, response, sex, sample, totalCells]) => {
+            return `<tr>
+                <td>${sample}</td>
+                <td>${project}</td>
+                <td>${RESPONSE_LABELS[response] ?? response}</td>
+                <td>${SEX_LABELS[sex] ?? sex}</td>
+                <td class="num">${numberFmt.format(totalCells)}</td>
+            </tr>`;
+        })
+        .join("");
+
+    earlyPageInfoEl.textContent = `Page ${earlyCurrentPage} of ${totalPages}`;
+    earlyPrevBtn.disabled = earlyCurrentPage <= 1;
+    earlyNextBtn.disabled = earlyCurrentPage >= totalPages;
+    renderEarlyCounts();
+}
+
+function renderEarlyCounts() {
+    // Counts reflect the currently filtered sample set.
+    const projectCounts = {};
+    const responseCounts = {};
+    const sexCounts = {};
+    for (const [project, response, sex] of earlyFiltered) {
+        projectCounts[project] = (projectCounts[project] ?? 0) + 1;
+        responseCounts[response] = (responseCounts[response] ?? 0) + 1;
+        sexCounts[sex] = (sexCounts[sex] ?? 0) + 1;
+    }
+
+    const chip = (label, count) =>
+        `<span class="early-count-chip"><span class="early-count-label">${label}</span><span class="early-count-value">${numberFmt.format(count)}</span></span>`;
+
+    const projectChips = Object.keys(projectCounts)
+        .sort()
+        .map((p) => chip(p, projectCounts[p]))
+        .join("");
+    const responseChips = Object.keys(responseCounts)
+        .sort()
+        .map((r) => chip(RESPONSE_LABELS[r] ?? r, responseCounts[r]))
+        .join("");
+    const sexChips = Object.keys(sexCounts)
+        .sort()
+        .map((s) => chip(SEX_LABELS[s] ?? s, sexCounts[s]))
+        .join("");
+
+    earlyCountsEl.innerHTML =
+        `<div class="early-count-group"><span class="early-filter-label">Samples</span><span class="early-count-value total">${numberFmt.format(earlyFiltered.length)}</span></div>` +
+        `<div class="early-count-group">${projectChips}</div>` +
+        `<div class="early-count-group">${responseChips}</div>` +
+        `<div class="early-count-group">${sexChips}</div>`;
+}
+
+async function initEarly() {
+    const res = await fetch("cell-early.json");
+    const data = await res.json();
+    earlyData.rows = data.rows;
+
+    const projects = [...new Set(earlyData.rows.map((r) => r[0]))].sort();
+    const responses = [...new Set(earlyData.rows.map((r) => r[1]))].sort();
+    const sexes = [...new Set(earlyData.rows.map((r) => r[2]))].sort();
+
+    buildToggleButtons(earlyProjectEl, projects, null, earlyFilters.project, "project");
+    buildToggleButtons(earlyResponseEl, responses, RESPONSE_LABELS, earlyFilters.response, "response");
+    buildToggleButtons(earlySexEl, sexes, SEX_LABELS, earlyFilters.sex, "sex");
+
+    earlyPrevBtn.addEventListener("click", () => {
+        earlyCurrentPage--;
+        renderEarly();
+    });
+    earlyNextBtn.addEventListener("click", () => {
+        earlyCurrentPage++;
+        renderEarly();
+    });
+
+    applyEarlyFilters();
+}
+
 init();
+initEarly();

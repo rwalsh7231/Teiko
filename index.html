@@ -43,6 +43,49 @@
                 <button id="next-page" disabled>Next &rsaquo;</button>
             </footer>
 
+            <section class="early">
+                <h2>Early Treatment Analysis</h2>
+                <p class="early-subtitle">
+                    Melanoma PBMC samples collected at the start of
+                    treatment (time 0) for patients receiving miraclib.
+                    Filter by project, response, and sex.
+                </p>
+                <div class="early-filters">
+                    <div class="early-filter-group">
+                        <span class="early-filter-label">Project</span>
+                        <div class="early-toggle-group" id="early-project" role="group" aria-label="Filter by project"></div>
+                    </div>
+                    <div class="early-filter-group">
+                        <span class="early-filter-label">Response</span>
+                        <div class="early-toggle-group" id="early-response" role="group" aria-label="Filter by response"></div>
+                    </div>
+                    <div class="early-filter-group">
+                        <span class="early-filter-label">Sex</span>
+                        <div class="early-toggle-group" id="early-sex" role="group" aria-label="Filter by sex"></div>
+                    </div>
+                </div>
+                <div class="early-counts" id="early-counts"></div>
+                <div class="early-table-wrap">
+                    <table class="early-table" id="early-table">
+                        <thead>
+                            <tr>
+                                <th>Sample ID</th>
+                                <th>Project</th>
+                                <th>Response</th>
+                                <th>Sex</th>
+                                <th class="num">Total Cells</th>
+                            </tr>
+                        </thead>
+                        <tbody id="early-table-body"></tbody>
+                    </table>
+                </div>
+                <div class="early-pagination">
+                    <button id="early-prev" disabled>&lsaquo; Prev</button>
+                    <span id="early-page-info">Page 1 of 1</span>
+                    <button id="early-next" disabled>Next &rsaquo;</button>
+                </div>
+            </section>
+
             <section class="comparison">
                 <h2>Miraclib Response Comparison</h2>
                 <p class="comparison-subtitle">

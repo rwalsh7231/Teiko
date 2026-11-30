@@ -146,3 +146,143 @@ th.num {
     height: auto;
     display: block;
 }
+
+.early {
+    margin-top: 2rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.25rem 1.25rem 1rem;
+}
+
+.early h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.2rem;
+}
+
+.early-subtitle {
+    margin: 0 0 1rem;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.early-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.early-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.early-filter-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.early-toggle-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.early-toggle {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: #fff;
+    color: #64748b;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.early-toggle:hover {
+    background: #f1f5f9;
+}
+
+.early-toggle.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #fff;
+}
+
+.early-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.early-count-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.early-count-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.3rem 0.6rem;
+}
+
+.early-count-label {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.early-count-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.early-count-value.total {
+    font-size: 1rem;
+}
+
+.early-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.early-table th {
+    position: static;
+}
+
+.early-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.early-pagination button {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.early-pagination button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.early-pagination button:not(:disabled):hover {
+    background: #f1f5f9;
+}

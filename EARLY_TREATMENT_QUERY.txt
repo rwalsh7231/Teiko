@@ -1,0 +1,17 @@
+SELECT
+    project,
+    response,
+    sex,
+    sample,
+    b_cell + cd8_t_cell + cd4_t_cell + nk_cell + monocyte AS total_cells,
+    b_cell,
+    cd8_t_cell,
+    cd4_t_cell,
+    nk_cell,
+    monocyte
+FROM cellCounts
+WHERE condition = 'melanoma'
+  AND treatment = 'miraclib'
+  AND sample_type = 'PBMC'
+  AND time_from_treatment_start = 0
+ORDER BY sample;

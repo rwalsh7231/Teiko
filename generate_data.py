@@ -6,6 +6,11 @@ to cell-data.json, which the dashboard (Dashboard.js) fetches and renders.
 Also run COMPARISON_QUERY.txt and write the results to
 cell-comparison.json, which the dashboard uses for the melanoma
 miraclib responder vs. non-responder PBMC boxplot comparison.
+
+Also run EARLY_TREATMENT_QUERY.txt and write the results to
+cell-early.json, which the dashboard uses for the early treatment
+analysis (melanoma miraclib PBMC samples at time 0), with project,
+response, and sex filters.
 """
 
 import json
@@ -33,3 +38,4 @@ db_path = "cell-count.db"
 
 run_query(db_path, "QUERY.txt", "cell-data.json")
 run_query(db_path, "COMPARISON_QUERY.txt", "cell-comparison.json")
+run_query(db_path, "EARLY_TREATMENT_QUERY.txt", "cell-early.json")
