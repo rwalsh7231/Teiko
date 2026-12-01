@@ -88,6 +88,7 @@ async function init() {
 
 const comparisonChartEl = document.getElementById("comparison-chart");
 const comparisonStatusEl = document.getElementById("comparison-status");
+const comparisonSignificanceEl = document.getElementById("comparison-significance");
 
 const POPULATIONS = ["B cell", "CD8 T cell", "CD4 T cell", "NK cell", "Monocyte"];
 const RESPONSE_GROUPS = [
@@ -119,6 +120,40 @@ function computeBoxStats(values) {
     return { q1, median, q3, whiskerLow, whiskerHigh, outliers, n: sorted.length };
 }
 
+const SIGNIFICANCE_ALPHA = 0.05;
+
+function mean(values) {
+    return values.reduce((sum, v) => sum + v, 0) / values.length;
+}
+
+function variance(values) {
+    const m = mean(values);
+    return values.reduce((sum, v) => sum + (v - m) * (v - m), 0) / (values.length - 1);
+}
+
+function normalCdf(z) {
+    // Φ(z) = 0.5 * (1 + erf(z/√2)); erf via Abramowitz & Stegun 7.1.26
+    const x = Math.abs(z) / Math.SQRT2;
+    const p = 0.3275911;
+    const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429;
+    const t = 1 / (1 + p * x);
+    const t2 = t * t;
+    const poly = a1 * t + a2 * t2 + a3 * t2 * t + a4 * t2 * t2 + a5 * t2 * t2 * t;
+    const erfc = poly * Math.exp(-x * x); // 1 - erf(x)
+    return z >= 0 ? 1 - erfc / 2 : erfc / 2;
+}
+
+// Welch's t-test; with n ≈ 1000 per group the t distribution is ~normal.
+function welchTTest(a, b) {
+    const n1 = a.length;
+    const n2 = b.length;
+    const v1 = variance(a);
+    const v2 = variance(b);
+    const se = Math.sqrt(v1 / n1 + v2 / n2);
+    const t = (mean(a) - mean(b)) / se;
+    return { t, p: 2 * (1 - normalCdf(Math.abs(t))) };
+}
+
 function renderComparison() {
     fetch("cell-comparison.json")
         .then((res) => res.json())
@@ -144,9 +179,27 @@ function renderComparison() {
             }
             const yMax = Math.max(10, Math.ceil(maxVal / 5) * 5);
 
+            // Per-population significance: Welch's t-test of responder vs
+            // non-responder relative frequencies.
+            const significance = {};
+            for (const pop of POPULATIONS) {
+                const yes = byPop[pop]?.yes ?? [];
+                const no = byPop[pop]?.no ?? [];
+                if (yes.length < 2 || no.length < 2) {
+                    significance[pop] = null;
+                    continue;
+                }
+                const result = welchTTest(yes, no);
+                significance[pop] = {
+                    p: result.p,
+                    t: result.t,
+                    significant: result.p < SIGNIFICANCE_ALPHA,
+                };
+            }
+
             const width = 920;
             const height = 440;
-            const margin = { top: 24, right: 24, bottom: 64, left: 56 };
+            const margin = { top: 48, right: 24, bottom: 64, left: 56 };
             const plotW = width - margin.left - margin.right;
             const plotH = height - margin.top - margin.bottom;
 
@@ -225,6 +278,23 @@ function renderComparison() {
                 parts.push(
                     `<text x="${groupCenterX}" y="${height - margin.bottom + 24}" text-anchor="middle" font-size="13" fill="#334155">${pop}</text>`
                 );
+
+                // Significance marker (asterisk) above the boxes for
+                // populations with a significant responder vs non-responder
+                // difference in relative frequency.
+                const info = significance[pop];
+                if (info?.significant) {
+                    const sigY = margin.top + 10;
+                    const pLabel = info.p < 0.001 ? "p<0.001" : `p=${info.p.toFixed(3)}`;
+                    parts.push(
+                        `<g class="sig-marker">
+                            <text x="${groupCenterX}" y="${sigY}" text-anchor="middle"
+                                  font-size="15" font-weight="700" fill="#b45309">*</text>
+                            <text x="${groupCenterX}" y="${sigY + 13}" text-anchor="middle"
+                                  font-size="9.5" fill="#92400e">${pLabel}</text>
+                        </g>`
+                    );
+                }
             });
 
             // X axis baseline
@@ -246,6 +316,24 @@ function renderComparison() {
             parts.push("</svg>");
             comparisonChartEl.innerHTML = parts.join("");
             comparisonStatusEl.textContent = `${POPULATIONS.length} populations · ${totalSamples.toLocaleString("en-US")} PBMC samples`;
+
+            // Summary blurb naming significant vs non-significant populations.
+            const significantPops = POPULATIONS.filter((p) => significance[p]?.significant);
+            const nonSigPops = POPULATIONS.filter((p) => !significance[p]?.significant);
+            if (comparisonSignificanceEl) {
+                if (significantPops.length === 0) {
+                    comparisonSignificanceEl.innerHTML =
+                        `<span class="sig-blurb-label">Significance:</span> ` +
+                        `No cell population shows a significant difference in relative frequency between responders and non-responders (Welch's t-test, α = 0.05).`;
+                } else {
+                    comparisonSignificanceEl.innerHTML =
+                        `<span class="sig-blurb-label">Significant (*):</span> ` +
+                        significantPops.join(", ") +
+                        (nonSigPops.length
+                            ? ` · <span class="sig-blurb-muted">not significant:</span> ${nonSigPops.join(", ")}`
+                            : "");
+                }
+            }
         })
         .catch(() => {
             comparisonStatusEl.textContent = "Failed to load comparison data.";

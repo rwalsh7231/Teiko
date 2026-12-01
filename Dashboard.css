@@ -137,6 +137,26 @@ th.num {
     font-size: 0.9rem;
 }
 
+.comparison-significance {
+    margin: 0.25rem 0 0.75rem;
+    color: #475569;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.comparison-significance:empty {
+    display: none;
+}
+
+.sig-blurb-label {
+    font-weight: 600;
+    color: #334155;
+}
+
+.sig-blurb-muted {
+    color: #64748b;
+}
+
 .comparison-chart {
     width: 100%;
 }

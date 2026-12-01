@@ -36,6 +36,6 @@ def run_query(db_path, query_path, json_path):
 
 db_path = "cell-count.db"
 
-run_query(db_path, "QUERY.txt", "cell-data.json")
+run_query(db_path, "PART_2_QUERY.txt", "cell-data.json")
 run_query(db_path, "COMPARISON_QUERY.txt", "cell-comparison.json")
 run_query(db_path, "EARLY_TREATMENT_QUERY.txt", "cell-early.json")
