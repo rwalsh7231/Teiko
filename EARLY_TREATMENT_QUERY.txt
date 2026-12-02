@@ -1,9 +1,10 @@
 SELECT
     project,
-    response,
+    subject,
+    age,
     sex,
+    response,
     sample,
-    b_cell + cd8_t_cell + cd4_t_cell + nk_cell + monocyte AS total_cells,
     b_cell,
     cd8_t_cell,
     cd4_t_cell,

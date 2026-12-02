@@ -384,7 +384,8 @@ function buildToggleButtons(container, values, labels, filterSet, dimension) {
 }
 
 function applyEarlyFilters() {
-    earlyFiltered = earlyData.rows.filter(([project, response, sex]) => {
+    // Row order: project(0), subject(1), age(2), sex(3), response(4), ...
+    earlyFiltered = earlyData.rows.filter(([project, , , sex, response]) => {
         return (
             (earlyFilters.project.size === 0 || earlyFilters.project.has(project)) &&
             (earlyFilters.response.size === 0 || earlyFilters.response.has(response)) &&
@@ -404,13 +405,19 @@ function renderEarly() {
     const pageRows = earlyFiltered.slice(start, start + EARLY_PAGE_SIZE);
 
     earlyTbody.innerHTML = pageRows
-        .map(([project, response, sex, sample, totalCells]) => {
+        .map(([project, subject, age, sex, response, sample, bCell, cd8TCell, cd4TCell, nkCell, monocyte]) => {
             return `<tr>
                 <td>${sample}</td>
                 <td>${project}</td>
-                <td>${RESPONSE_LABELS[response] ?? response}</td>
+                <td>${subject}</td>
+                <td class="num">${numberFmt.format(age)}</td>
                 <td>${SEX_LABELS[sex] ?? sex}</td>
-                <td class="num">${numberFmt.format(totalCells)}</td>
+                <td>${RESPONSE_LABELS[response] ?? response}</td>
+                <td class="num">${numberFmt.format(bCell)}</td>
+                <td class="num">${numberFmt.format(cd8TCell)}</td>
+                <td class="num">${numberFmt.format(cd4TCell)}</td>
+                <td class="num">${numberFmt.format(nkCell)}</td>
+                <td class="num">${numberFmt.format(monocyte)}</td>
             </tr>`;
         })
         .join("");
@@ -426,7 +433,7 @@ function renderEarlyCounts() {
     const projectCounts = {};
     const responseCounts = {};
     const sexCounts = {};
-    for (const [project, response, sex] of earlyFiltered) {
+    for (const [project, , , sex, response] of earlyFiltered) {
         projectCounts[project] = (projectCounts[project] ?? 0) + 1;
         responseCounts[response] = (responseCounts[response] ?? 0) + 1;
         sexCounts[sex] = (sexCounts[sex] ?? 0) + 1;
@@ -461,8 +468,8 @@ async function initEarly() {
     earlyData.rows = data.rows;
 
     const projects = [...new Set(earlyData.rows.map((r) => r[0]))].sort();
-    const responses = [...new Set(earlyData.rows.map((r) => r[1]))].sort();
-    const sexes = [...new Set(earlyData.rows.map((r) => r[2]))].sort();
+    const responses = [...new Set(earlyData.rows.map((r) => r[4]))].sort();
+    const sexes = [...new Set(earlyData.rows.map((r) => r[3]))].sort();
 
     buildToggleButtons(earlyProjectEl, projects, null, earlyFilters.project, "project");
     buildToggleButtons(earlyResponseEl, responses, RESPONSE_LABELS, earlyFilters.response, "response");
