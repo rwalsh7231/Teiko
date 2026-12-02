@@ -2,7 +2,7 @@
 
 ### To run this project in the normal way, you can just execute the following
 
-cd /var/home/rw/Desktop/Code/Teiko/Teiko
+cd Teiko
 
 python3 generate_data.py        # (re)generate cell-data.json from the DB
 
