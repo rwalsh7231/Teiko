@@ -1,0 +1,2 @@
+# No third-party dependencies required.
+# The project uses only the Python standard library (sqlite3, csv, json).
