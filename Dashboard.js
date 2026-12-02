@@ -89,6 +89,10 @@ async function init() {
 const comparisonChartEl = document.getElementById("comparison-chart");
 const comparisonStatusEl = document.getElementById("comparison-status");
 const comparisonSignificanceEl = document.getElementById("comparison-significance");
+const comparisonTooltip = document.createElement("div");
+comparisonTooltip.className = "comparison-tooltip";
+comparisonTooltip.setAttribute("aria-hidden", "true");
+comparisonChartEl.parentElement.appendChild(comparisonTooltip);
 
 const POPULATIONS = ["B cell", "CD8 T cell", "CD4 T cell", "NK cell", "Monocyte"];
 const RESPONSE_GROUPS = [
@@ -131,6 +135,10 @@ function variance(values) {
     return values.reduce((sum, v) => sum + (v - m) * (v - m), 0) / (values.length - 1);
 }
 
+function stdDev(values) {
+    return Math.sqrt(variance(values));
+}
+
 function normalCdf(z) {
     // Φ(z) = 0.5 * (1 + erf(z/√2)); erf via Abramowitz & Stegun 7.1.26
     const x = Math.abs(z) / Math.SQRT2;
@@ -154,6 +162,65 @@ function welchTTest(a, b) {
     return { t, p: 2 * (1 - normalCdf(Math.abs(t))) };
 }
 
+function fmtP(p) {
+    if (p === null) return "n/a";
+    if (p < 0.001) return "p < 0.001";
+    return "p = " + p.toFixed(3);
+}
+
+function fmtValue(v) {
+    return Number.isInteger(v) ? String(v) : v.toFixed(2);
+}
+
+function showTooltip(el, evt) {
+    const pop = el.getAttribute("data-pop");
+    const label = el.getAttribute("data-label");
+    const n = Number(el.getAttribute("data-n"));
+    const median = Number(el.getAttribute("data-median"));
+    const q1 = Number(el.getAttribute("data-q1"));
+    const q3 = Number(el.getAttribute("data-q3"));
+    const lo = Number(el.getAttribute("data-whisker-low"));
+    const hi = Number(el.getAttribute("data-whisker-high"));
+    const m = Number(el.getAttribute("data-mean"));
+    const sd = Number(el.getAttribute("data-sd"));
+    const outliers = Number(el.getAttribute("data-outliers"));
+    const pAttr = el.getAttribute("data-p");
+    const pText = pAttr === "" ? null : Number(pAttr);
+
+    const rows = [
+        ["Samples (n)", String(n)],
+        ["Median", fmtValue(median)],
+        ["Q1 – Q3", fmtValue(q1) + " – " + fmtValue(q3)],
+        ["Whiskers", fmtValue(lo) + " – " + fmtValue(hi)],
+        ["Mean ± SD", fmtValue(m) + " ± " + fmtValue(sd)],
+        ["Outliers", String(outliers)],
+        ["Welch's t-test", fmtP(pText)]
+    ];
+
+    comparisonTooltip.innerHTML =
+        '<div class="tooltip-title">' + pop + " · " + label + "</div>" +
+        rows.map(([k, v]) => '<div class="tooltip-row"><span>' + k + "</span><strong>" + v + "</strong></div>").join("");
+    comparisonTooltip.classList.add("visible");
+    positionTooltip(evt);
+}
+
+function positionTooltip(evt) {
+    // Tooltip is positioned relative to the chart's parent section.
+    const parent = comparisonChartEl.parentElement.getBoundingClientRect();
+    const tw = comparisonTooltip.offsetWidth;
+    const th = comparisonTooltip.offsetHeight;
+    let left = evt.clientX - parent.left + 14;
+    let top = evt.clientY - parent.top - th - 12;
+    if (left + tw > parent.width - 8) left = evt.clientX - parent.left - tw - 14;
+    if (top < 4) top = evt.clientY - parent.top + 18;
+    comparisonTooltip.style.left = left + "px";
+    comparisonTooltip.style.top = top + "px";
+}
+
+function hideTooltip() {
+    comparisonTooltip.classList.remove("visible");
+}
+
 function renderComparison() {
     fetch("cell-comparison.json")
         .then((res) => res.json())
@@ -173,7 +240,10 @@ function renderComparison() {
                     totalSamples += values.length;
                     if (values.length) {
                         const stats = computeBoxStats(values);
-                        maxVal = Math.max(maxVal, stats.whiskerHigh, stats.q3);
+                        const maxOutlier = stats.outliers.length
+                            ? stats.outliers[stats.outliers.length - 1]
+                            : null;
+                        maxVal = Math.max(maxVal, stats.whiskerHigh, stats.q3, maxOutlier);
                     }
                 }
             }
@@ -248,21 +318,29 @@ function renderComparison() {
                     const yWLow = yScale(stats.whiskerLow);
                     const yWHigh = yScale(stats.whiskerHigh);
 
-                    // Whisker line + caps
+                    const pAttr = significance[pop] ? significance[pop].p : "";
+                    const dataAttrs =
+                        ` data-pop="${pop}"` +
+                        ` data-label="${group.label}"` +
+                        ` data-n="${stats.n}"` +
+                        ` data-median="${stats.median}"` +
+                        ` data-q1="${stats.q1}"` +
+                        ` data-q3="${stats.q3}"` +
+                        ` data-whisker-low="${stats.whiskerLow}"` +
+                        ` data-whisker-high="${stats.whiskerHigh}"` +
+                        ` data-mean="${mean(values)}"` +
+                        ` data-sd="${stdDev(values)}"` +
+                        ` data-outliers="${stats.outliers.length}"` +
+                        ` data-p="${pAttr}"`;
+
+                    // Whisker line + caps (inside hoverable group)
                     parts.push(
+                        `<g class="box-group"${dataAttrs}>` +
                         `<line x1="${cx}" y1="${yWLow}" x2="${cx}" y2="${yQ1}" stroke="${group.color}" stroke-width="1.5"/>` +
                         `<line x1="${cx}" y1="${yQ3}" x2="${cx}" y2="${yWHigh}" stroke="${group.color}" stroke-width="1.5"/>` +
                         `<line x1="${cx - boxW / 3}" y1="${yWLow}" x2="${cx + boxW / 3}" y2="${yWLow}" stroke="${group.color}" stroke-width="1.5"/>` +
-                        `<line x1="${cx - boxW / 3}" y1="${yWHigh}" x2="${cx + boxW / 3}" y2="${yWHigh}" stroke="${group.color}" stroke-width="1.5"/>`
-                    );
-
-                    // Box
-                    parts.push(
-                        `<rect x="${x}" y="${yQ3}" width="${boxW}" height="${yQ1 - yQ3}" fill="${group.color}" fill-opacity="0.25" stroke="${group.color}" stroke-width="1.5" rx="2"/>`
-                    );
-
-                    // Median
-                    parts.push(
+                        `<line x1="${cx - boxW / 3}" y1="${yWHigh}" x2="${cx + boxW / 3}" y2="${yWHigh}" stroke="${group.color}" stroke-width="1.5"/>` +
+                        `<rect class="box-rect" x="${x}" y="${yQ3}" width="${boxW}" height="${yQ1 - yQ3}" fill="${group.color}" fill-opacity="0.25" stroke="${group.color}" stroke-width="1.5" rx="2"/>` +
                         `<line x1="${x}" y1="${yMed}" x2="${x + boxW}" y2="${yMed}" stroke="${group.color}" stroke-width="2.5"/>`
                     );
 
@@ -272,6 +350,7 @@ function renderComparison() {
                             `<circle cx="${cx}" cy="${yScale(v)}" r="2.5" fill="${group.color}" fill-opacity="0.5"/>`
                         );
                     }
+                    parts.push(`</g>`);
                 });
 
                 // Population label
@@ -316,6 +395,19 @@ function renderComparison() {
             parts.push("</svg>");
             comparisonChartEl.innerHTML = parts.join("");
             comparisonStatusEl.textContent = `${POPULATIONS.length} populations · ${totalSamples.toLocaleString("en-US")} PBMC samples`;
+
+            // Delegated hover handlers: show a tooltip with per-box stats.
+            comparisonChartEl.onmouseover = (e) => {
+                const box = e.target.closest(".box-group");
+                if (box) showTooltip(box, e);
+            };
+            comparisonChartEl.onmousemove = (e) => {
+                if (e.target.closest(".box-group")) positionTooltip(e);
+            };
+            comparisonChartEl.onmouseout = (e) => {
+                const box = e.target.closest(".box-group");
+                if (box && !box.contains(e.relatedTarget)) hideTooltip();
+            };
 
             // Summary blurb naming significant vs non-significant populations.
             const significantPops = POPULATIONS.filter((p) => significance[p]?.significant);
