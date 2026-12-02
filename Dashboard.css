@@ -200,6 +200,25 @@ th.num {
     gap: 0.5rem;
 }
 
+/* Standalone search row, above the toggle button filters. */
+.early > .early-filter-group {
+    margin-bottom: 1rem;
+}
+
+.early-search {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    min-width: 220px;
+}
+
+.early-search:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+    border-color: #2563eb;
+}
+
 .early-filter-label {
     font-size: 0.85rem;
     font-weight: 600;

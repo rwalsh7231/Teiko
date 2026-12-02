@@ -440,6 +440,7 @@ const earlyFilters = { project: new Set(), response: new Set(), sex: new Set() }
 let earlyCurrentPage = 1;
 let earlyFiltered = [];
 
+const earlySearchEl = document.getElementById("early-search");
 const earlyProjectEl = document.getElementById("early-project");
 const earlyResponseEl = document.getElementById("early-response");
 const earlySexEl = document.getElementById("early-sex");
@@ -476,9 +477,11 @@ function buildToggleButtons(container, values, labels, filterSet, dimension) {
 }
 
 function applyEarlyFilters() {
-    // Row order: project(0), subject(1), age(2), sex(3), response(4), ...
-    earlyFiltered = earlyData.rows.filter(([project, , , sex, response]) => {
+    // Row order: project(0), subject(1), age(2), sex(3), response(4), sample(5), ...
+    const query = earlySearchEl.value.trim().toLowerCase();
+    earlyFiltered = earlyData.rows.filter(([project, , , sex, response, sample]) => {
         return (
+            (!query || sample.toLowerCase().includes(query)) &&
             (earlyFilters.project.size === 0 || earlyFilters.project.has(project)) &&
             (earlyFilters.response.size === 0 || earlyFilters.response.has(response)) &&
             (earlyFilters.sex.size === 0 || earlyFilters.sex.has(sex))
@@ -567,6 +570,7 @@ async function initEarly() {
     buildToggleButtons(earlyResponseEl, responses, RESPONSE_LABELS, earlyFilters.response, "response");
     buildToggleButtons(earlySexEl, sexes, SEX_LABELS, earlyFilters.sex, "sex");
 
+    earlySearchEl.addEventListener("input", applyEarlyFilters);
     earlyPrevBtn.addEventListener("click", () => {
         earlyCurrentPage--;
         renderEarly();
