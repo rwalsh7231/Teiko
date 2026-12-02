@@ -4,15 +4,17 @@
 
 cd Teiko
 
-python3 generate_data.py        # (re)generate cell-data.json from the DB
+python3 load_data.py            # create sqlite database if it doesn't already exist
+
+python3 generate_data.py        # (re)generate json data from the DB queries
 
 python3 -m http.server 8000     # then open http://localhost:8000
 
 ### Otherwise from the root folder, you can just use the Makefile
 
-make setup
+make setup          # if there were any real requirements it would install them
 
-make pipeline
+make pipeline       # runs both load and generate data
 
 make dashboard      # then open http://localhost:8000
 
