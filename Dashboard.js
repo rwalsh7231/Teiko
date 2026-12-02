@@ -268,8 +268,8 @@ function renderComparison() {
             }
 
             const width = 920;
-            const height = 440;
-            const margin = { top: 48, right: 24, bottom: 64, left: 56 };
+            const height = 480;
+            const margin = { top: 88, right: 24, bottom: 64, left: 56 };
             const plotW = width - margin.left - margin.right;
             const plotH = height - margin.top - margin.bottom;
 
@@ -358,19 +358,20 @@ function renderComparison() {
                     `<text x="${groupCenterX}" y="${height - margin.bottom + 24}" text-anchor="middle" font-size="13" fill="#334155">${pop}</text>`
                 );
 
-                // Significance marker (asterisk) above the boxes for
-                // populations with a significant responder vs non-responder
-                // difference in relative frequency.
+                // Significance frame around the box pair for populations
+                // with a significant responder vs non-responder difference
+                // in relative frequency.
                 const info = significance[pop];
                 if (info?.significant) {
-                    const sigY = margin.top + 10;
                     const pLabel = info.p < 0.001 ? "p<0.001" : `p=${info.p.toFixed(3)}`;
                     parts.push(
-                        `<g class="sig-marker">
-                            <text x="${groupCenterX}" y="${sigY}" text-anchor="middle"
-                                  font-size="15" font-weight="700" fill="#b45309">*</text>
-                            <text x="${groupCenterX}" y="${sigY + 13}" text-anchor="middle"
-                                  font-size="9.5" fill="#92400e">${pLabel}</text>
+                        `<g class="sig-frame-group">
+                            <rect class="sig-frame" x="${startX - 10}" y="${margin.top - 14}"
+                                  width="${innerSpan + 20}" height="${plotH + 14}"
+                                  fill="#f59e0b" fill-opacity="0.05"
+                                  stroke="#f59e0b" stroke-width="2" rx="6"/>
+                            <text x="${groupCenterX}" y="${margin.top - 2}" text-anchor="middle"
+                                  font-size="10" font-weight="700" fill="#92400e">${pLabel}</text>
                         </g>`
                     );
                 }
@@ -383,7 +384,7 @@ function renderComparison() {
 
             // Legend
             let legendX = margin.left;
-            const legendY = margin.top - 8;
+            const legendY = margin.top - 30;
             for (const group of RESPONSE_GROUPS) {
                 parts.push(
                     `<rect x="${legendX}" y="${legendY - 10}" width="14" height="14" fill="${group.color}" fill-opacity="0.35" stroke="${group.color}" stroke-width="1.5" rx="2"/>` +
@@ -419,7 +420,7 @@ function renderComparison() {
                         `No cell population shows a significant difference in relative frequency between responders and non-responders (Welch's t-test, α = 0.05).`;
                 } else {
                     comparisonSignificanceEl.innerHTML =
-                        `<span class="sig-blurb-label">Significant (*):</span> ` +
+                        `<span class="sig-blurb-label">Significant (amber frame):</span> ` +
                         significantPops.join(", ") +
                         (nonSigPops.length
                             ? ` · <span class="sig-blurb-muted">not significant:</span> ${nonSigPops.join(", ")}`

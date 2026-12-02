@@ -355,6 +355,11 @@ th.num {
     fill-opacity: 0.45;
 }
 
+/* Amber frame around the box pair of a significant population */
+.sig-frame-group {
+    pointer-events: none;
+}
+
 .early-count-value.total {
     font-size: 1rem;
 }
