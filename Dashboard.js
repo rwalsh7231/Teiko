@@ -56,7 +56,7 @@ function render() {
 }
 
 async function init() {
-    const res = await fetch("cell-data.json");
+    const res = await fetch("Data/cell-data.json");
     const data = await res.json();
     allRows = data.rows;
 
@@ -222,7 +222,7 @@ function hideTooltip() {
 }
 
 function renderComparison() {
-    fetch("cell-comparison.json")
+    fetch("Data/cell-comparison.json")
         .then((res) => res.json())
         .then((data) => {
             const byPop = {};
@@ -559,7 +559,7 @@ function renderEarlyCounts() {
 }
 
 async function initEarly() {
-    const res = await fetch("cell-early.json");
+    const res = await fetch("Data/cell-early.json");
     const data = await res.json();
     earlyData.rows = data.rows;
 
@@ -696,7 +696,7 @@ function renderMetricsCounts() {
 }
 
 async function initMetrics() {
-    const res = await fetch("cell-metrics.json");
+    const res = await fetch("Data/cell-metrics.json");
     const data = await res.json();
     metricsData.rows = data.rows;
 
