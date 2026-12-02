@@ -453,11 +453,11 @@ const earlyPageInfoEl = document.getElementById("early-page-info");
 const RESPONSE_LABELS = { yes: "Responder", no: "Non-responder" };
 const SEX_LABELS = { M: "Male", F: "Female" };
 
-function buildToggleButtons(container, values, labels, filterSet, dimension) {
+function buildToggleButtons(container, values, labels, filterSet, onChange, className) {
     for (const value of values) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "early-toggle";
+        btn.className = className ?? "early-toggle";
         btn.textContent = labels?.[value] ?? value;
         btn.setAttribute("aria-pressed", "false");
         btn.addEventListener("click", () => {
@@ -470,7 +470,7 @@ function buildToggleButtons(container, values, labels, filterSet, dimension) {
                 btn.classList.add("active");
                 btn.setAttribute("aria-pressed", "true");
             }
-            applyEarlyFilters();
+            onChange?.();
         });
         container.appendChild(btn);
     }
@@ -566,9 +566,9 @@ async function initEarly() {
     const responses = [...new Set(earlyData.rows.map((r) => r[4]))].sort();
     const sexes = [...new Set(earlyData.rows.map((r) => r[3]))].sort();
 
-    buildToggleButtons(earlyProjectEl, projects, null, earlyFilters.project, "project");
-    buildToggleButtons(earlyResponseEl, responses, RESPONSE_LABELS, earlyFilters.response, "response");
-    buildToggleButtons(earlySexEl, sexes, SEX_LABELS, earlyFilters.sex, "sex");
+    buildToggleButtons(earlyProjectEl, projects, null, earlyFilters.project, applyEarlyFilters);
+    buildToggleButtons(earlyResponseEl, responses, RESPONSE_LABELS, earlyFilters.response, applyEarlyFilters);
+    buildToggleButtons(earlySexEl, sexes, SEX_LABELS, earlyFilters.sex, applyEarlyFilters);
 
     earlySearchEl.addEventListener("input", applyEarlyFilters);
     earlyPrevBtn.addEventListener("click", () => {
@@ -583,5 +583,134 @@ async function initEarly() {
     applyEarlyFilters();
 }
 
+// --- Additional Metrics (summary statistics per cell population) ---
+
+const metricsData = { rows: [] };
+const metricsFilters = {
+    treatment: new Set(),
+    condition: new Set(),
+    sex: new Set(),
+    project: new Set(),
+    response: new Set(),
+    sample_type: new Set(),
+    time: new Set(),
+};
+let metricsFiltered = [];
+
+const metricsCountsEl = document.getElementById("metrics-counts");
+const metricsTbody = document.getElementById("metrics-table-body");
+const metricsStatusEl = document.getElementById("metrics-status");
+
+// Row order: project(0), condition(1), sex(2), treatment(3), response(4),
+// sample_type(5), time_from_treatment_start(6), b_cell(7), cd8_t_cell(8),
+// cd4_t_cell(9), nk_cell(10), monocyte(11)
+const METRIC_POPULATIONS = [
+    { name: "B cell", index: 7 },
+    { name: "CD8 T cell", index: 8 },
+    { name: "CD4 T cell", index: 9 },
+    { name: "NK cell", index: 10 },
+    { name: "Monocyte", index: 11 },
+];
+
+const METRIC_RESPONSE_LABELS = {
+    yes: "Responder",
+    no: "Non-responder",
+    "": "No response",
+};
+const METRIC_TIME_LABELS = {
+    0: "Time 0",
+    7: "Day 7",
+    14: "Day 14",
+};
+
+const METRIC_DIMENSIONS = [
+    { key: "treatment", index: 3, labels: null, el: document.getElementById("metrics-treatment") },
+    { key: "condition", index: 1, labels: null, el: document.getElementById("metrics-condition") },
+    { key: "sex", index: 2, labels: SEX_LABELS, el: document.getElementById("metrics-sex") },
+    { key: "project", index: 0, labels: null, el: document.getElementById("metrics-project") },
+    { key: "response", index: 4, labels: METRIC_RESPONSE_LABELS, el: document.getElementById("metrics-response") },
+    { key: "sample_type", index: 5, labels: null, el: document.getElementById("metrics-sample-type") },
+    { key: "time", index: 6, labels: METRIC_TIME_LABELS, el: document.getElementById("metrics-time") },
+];
+
+function applyMetricsFilters() {
+    metricsFiltered = metricsData.rows.filter((row) => {
+        return METRIC_DIMENSIONS.every((dim) => {
+            const set = metricsFilters[dim.key];
+            return set.size === 0 || set.has(row[dim.index]);
+        });
+    });
+    renderMetrics();
+}
+
+function renderMetrics() {
+    const n = metricsFiltered.length;
+    metricsTbody.innerHTML = METRIC_POPULATIONS.map(({ name, index }) => {
+        const values = metricsFiltered.map((row) => row[index]);
+        if (values.length === 0) {
+            return `<tr>
+                <td>${name}</td>
+                <td class="num">0</td>
+                <td class="num">&mdash;</td>
+                <td class="num">&mdash;</td>
+                <td class="num">&mdash;</td>
+                <td class="num">&mdash;</td>
+                <td class="num">&mdash;</td>
+                <td class="num">&mdash;</td>
+            </tr>`;
+        }
+        const mean = values.reduce((s, v) => s + v, 0) / values.length;
+        const median = quantile([...values].sort((a, b) => a - b), 0.5);
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        const range = max - min;
+        const sd = values.length > 1 ? stdDev(values) : 0;
+        return `<tr>
+            <td>${name}</td>
+            <td class="num">${numberFmt.format(values.length)}</td>
+            <td class="num">${numberFmt.format(Math.round(mean * 100) / 100)}</td>
+            <td class="num">${numberFmt.format(Math.round(median * 100) / 100)}</td>
+            <td class="num">${numberFmt.format(range)}</td>
+            <td class="num">${numberFmt.format(min)}</td>
+            <td class="num">${numberFmt.format(max)}</td>
+            <td class="num">${numberFmt.format(Math.round(sd * 100) / 100)}</td>
+        </tr>`;
+    }).join("");
+
+    metricsStatusEl.textContent = `Statistics computed across ${numberFmt.format(n)} sample${n === 1 ? "" : "s"}.`;
+    renderMetricsCounts();
+}
+
+function renderMetricsCounts() {
+    const chip = (label, count) =>
+        `<span class="metrics-count-chip"><span class="metrics-count-label">${label}</span><span class="metrics-count-value">${count}</span></span>`;
+    const chips = METRIC_DIMENSIONS.map((dim) => {
+        const count = metricsFilters[dim.key].size;
+        const label = dim.key === "time" ? "Time" : dim.key.replace("_", " ");
+        return chip(label, count ? `${count} selected` : "All");
+    }).join("");
+    metricsCountsEl.innerHTML =
+        `<div class="metrics-count-group"><span class="metrics-filter-label">Samples</span><span class="metrics-count-value total">${numberFmt.format(metricsFiltered.length)}</span></div>` +
+        `<div class="metrics-count-group">${chips}</div>`;
+}
+
+async function initMetrics() {
+    const res = await fetch("cell-metrics.json");
+    const data = await res.json();
+    metricsData.rows = data.rows;
+
+    for (const dim of METRIC_DIMENSIONS) {
+        let values = [...new Set(metricsData.rows.map((r) => r[dim.index]))];
+        values =
+            dim.key === "time"
+                ? values.sort((a, b) => Number(a) - Number(b))
+                : values.sort();
+        buildToggleButtons(dim.el, values, dim.labels, metricsFilters[dim.key], applyMetricsFilters, "metrics-toggle");
+    }
+
+    applyMetricsFilters();
+}
+
 init();
 initEarly();
+initMetrics();

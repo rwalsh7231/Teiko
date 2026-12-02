@@ -116,6 +116,70 @@
                     <button id="early-next" disabled>Next &rsaquo;</button>
                 </div>
             </section>
+
+            <h1>Additional Metrics</h1>
+
+            <section class="metrics">
+                <h2>Additional Metrics</h2>
+                <p class="metrics-subtitle">
+                    Summary statistics (mean, median, range, and more)
+                    for every cell population, computed across the selected
+                    sample rows. Toggle the buttons below to include or
+                    exclude treatments, conditions, sexes, projects,
+                    responses, sample types, and time points. When no button
+                    in a category is selected, all values in that category
+                    are included.
+                </p>
+                <div class="metrics-filters">
+                    <div class="metrics-filter-group">
+                        <span class="metrics-filter-label">Treatment</span>
+                        <div class="metrics-toggle-group" id="metrics-treatment" role="group" aria-label="Filter by treatment"></div>
+                    </div>
+                    <div class="metrics-filter-group">
+                        <span class="metrics-filter-label">Condition</span>
+                        <div class="metrics-toggle-group" id="metrics-condition" role="group" aria-label="Filter by condition"></div>
+                    </div>
+                    <div class="metrics-filter-group">
+                        <span class="metrics-filter-label">Sex</span>
+                        <div class="metrics-toggle-group" id="metrics-sex" role="group" aria-label="Filter by sex"></div>
+                    </div>
+                    <div class="metrics-filter-group">
+                        <span class="metrics-filter-label">Project</span>
+                        <div class="metrics-toggle-group" id="metrics-project" role="group" aria-label="Filter by project"></div>
+                    </div>
+                    <div class="metrics-filter-group">
+                        <span class="metrics-filter-label">Response</span>
+                        <div class="metrics-toggle-group" id="metrics-response" role="group" aria-label="Filter by response"></div>
+                    </div>
+                    <div class="metrics-filter-group">
+                        <span class="metrics-filter-label">Sample Type</span>
+                        <div class="metrics-toggle-group" id="metrics-sample-type" role="group" aria-label="Filter by sample type"></div>
+                    </div>
+                    <div class="metrics-filter-group">
+                        <span class="metrics-filter-label">Time Point</span>
+                        <div class="metrics-toggle-group" id="metrics-time" role="group" aria-label="Filter by time from treatment start"></div>
+                    </div>
+                </div>
+                <div class="metrics-counts" id="metrics-counts"></div>
+                <div class="metrics-table-wrap">
+                    <table class="metrics-table" id="metrics-table">
+                        <thead>
+                            <tr>
+                                <th>Cell Population</th>
+                                <th class="num">Samples (n)</th>
+                                <th class="num">Mean</th>
+                                <th class="num">Median</th>
+                                <th class="num">Range</th>
+                                <th class="num">Min</th>
+                                <th class="num">Max</th>
+                                <th class="num">Std Dev</th>
+                            </tr>
+                        </thead>
+                        <tbody id="metrics-table-body"></tbody>
+                    </table>
+                </div>
+                <div id="metrics-status" class="row-count"></div>
+            </section>
         </main>
     </body>
 </html>

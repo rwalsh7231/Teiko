@@ -394,3 +394,129 @@ th.num {
 .early-pagination button:not(:disabled):hover {
     background: #f1f5f9;
 }
+
+/* ---- Additional Metrics section ---- */
+
+.metrics {
+    margin-top: 2rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.25rem 1.25rem 1rem;
+}
+
+.metrics h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.2rem;
+}
+
+.metrics-subtitle {
+    margin: 0 0 1rem;
+    color: #64748b;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.metrics-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.metrics-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.metrics-filter-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.metrics-toggle-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.metrics-toggle {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: #fff;
+    color: #64748b;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.metrics-toggle:hover {
+    background: #f1f5f9;
+}
+
+.metrics-toggle.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #fff;
+}
+
+.metrics-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.metrics-count-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.metrics-count-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.3rem 0.6rem;
+}
+
+.metrics-count-label {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.metrics-count-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.metrics-count-value.total {
+    font-size: 1rem;
+}
+
+.metrics-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.metrics-table th {
+    position: static;
+}
+
+.metrics-table tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.metrics-table tbody tr:hover {
+    background: #f8fafc;
+}

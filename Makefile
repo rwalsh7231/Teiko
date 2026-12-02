@@ -1,5 +1,5 @@
 PYTHON ?= python3
-PORT ?= 8642
+PORT ?= 8000
 
 .PHONY: setup pipeline dashboard
 
