@@ -364,9 +364,9 @@ function buildToggleButtons(container, values, labels, filterSet, dimension) {
     for (const value of values) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "early-toggle active";
+        btn.className = "early-toggle";
         btn.textContent = labels?.[value] ?? value;
-        btn.setAttribute("aria-pressed", "true");
+        btn.setAttribute("aria-pressed", "false");
         btn.addEventListener("click", () => {
             if (filterSet.has(value)) {
                 filterSet.delete(value);
