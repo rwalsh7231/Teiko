@@ -374,6 +374,13 @@ th.num {
     position: static;
 }
 
+/* Keep the Response column on a single line ("Non-responder" must not wrap). */
+.early-table th:nth-child(6),
+.early-table td:nth-child(6) {
+    min-width: 9.5rem;
+    white-space: nowrap;
+}
+
 .early-pagination {
     display: flex;
     justify-content: center;
